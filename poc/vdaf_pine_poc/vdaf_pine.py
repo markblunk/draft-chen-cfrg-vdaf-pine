@@ -287,7 +287,7 @@ class Pine(
             (k_wr_joint_rand_parts, k_vf_joint_rand_parts), input_shares
         )
 
-    def is_valid(self, _agg_param, previous_agg_params):
+    def is_valid(self, agg_param, previous_agg_params):
         """
         Checks if `previous_agg_params` is empty, as input shares in Pine may
         only be used once.
@@ -298,7 +298,7 @@ class Pine(
                   verify_key: bytes,
                   ctx: bytes,
                   agg_id: int,
-                  _agg_param: None,
+                  agg_param: None,
                   nonce: bytes,
                   public_share: PinePublicShare,
                   input_share: PineInputShare):
@@ -398,7 +398,7 @@ class Pine(
     def verifier_shares_to_message(
             self,
             ctx: bytes,
-            _agg_param: None,
+            agg_param: None,
             verifier_shares: list[PineVerifierShare[F]]
     ) -> tuple[bytes, bytes]:
         # Unshard the verifier shares into the verifier message.
@@ -462,26 +462,26 @@ class Pine(
                              "the seed seen by the current Aggregator.")
         return out_share
 
-    def agg_init(self, _agg_param):
+    def agg_init(self, agg_param):
         return self.flp.field.zeros(self.flp.OUTPUT_LEN)
 
-    def agg_update(self, _agg_param, agg_share, out_share):
+    def agg_update(self, agg_param, agg_share, out_share):
         return vec_add(agg_share, out_share)
 
-    def merge(self, _agg_param, agg_shares):
+    def merge(self, agg_param, agg_shares):
         agg_share = self.flp.field.zeros(self.flp.OUTPUT_LEN)
         for share in agg_shares:
             agg_share = vec_add(agg_share, share)
         return agg_share
 
-    def unshard(self, _agg_param, agg_shares, num_measurements):
+    def unshard(self, agg_param, agg_shares, num_measurements):
         agg = self.flp.field.zeros(
             self.flp.OUTPUT_LEN)
         for agg_share in agg_shares:
             agg = vec_add(agg, agg_share)
         return self.flp.decode(agg, num_measurements)
 
-    def encode_agg_param(self, _agg_param: None) -> bytes:
+    def encode_agg_param(self, agg_param: None) -> bytes:
         return b""
 
     def decode_agg_param(self, encoded: bytes) -> None:
@@ -780,7 +780,7 @@ class Pine(
     def encode_agg_share(self, agg_share: list[F]) -> bytes:
         return self.flp.field.encode_vec(agg_share)
 
-    def decode_agg_share(self, _agg_param: None, encoded: bytes) -> list[F]:
+    def decode_agg_share(self, agg_param: None, encoded: bytes) -> list[F]:
         return self.flp.field.decode_vec(encoded)
 
     def encode_verifier_share(self,
@@ -793,7 +793,7 @@ class Pine(
 
     def decode_verifier_share(
             self,
-            _verify_state: PineVerifyState[F],
+            verify_state: PineVerifyState[F],
             encoded: bytes) -> PineVerifierShare[F]:
         verifiers_bytes, encoded = front(
             self.flp.field.ENCODED_SIZE * self.verifiers_len(), encoded)
@@ -811,7 +811,7 @@ class Pine(
 
     def decode_verifier_message(
             self,
-            _verify_state: PineVerifyState[F],
+            verify_state: PineVerifyState[F],
             encoded: bytes) -> tuple[bytes, bytes]:
         k_wr_joint_rand_seed, encoded = front(self.xof.SEED_SIZE, encoded)
         k_vf_joint_rand_seed, encoded = front(self.xof.SEED_SIZE, encoded)
@@ -822,7 +822,7 @@ class Pine(
     def encode_out_share(self, out_share: list[F]) -> bytes:
         return self.flp.field.encode_vec(out_share)
 
-    def decode_out_share(self, _agg_param: None, encoded: bytes) -> list[F]:
+    def decode_out_share(self, agg_param: None, encoded: bytes) -> list[F]:
         return self.flp.field.decode_vec(encoded)
 
     def proofs_share_len(self) -> int:

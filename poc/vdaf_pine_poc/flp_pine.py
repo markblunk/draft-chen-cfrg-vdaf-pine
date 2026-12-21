@@ -193,7 +193,7 @@ class PineValidBase(
             s += self.GADGETS[0].eval(self.field, chunk)
         return s
 
-    def encode(self, _measurement: list[float]) -> list[F]:
+    def encode(self, measurement: list[float]) -> list[F]:
         # NOTE We encode the measurement in two steps. First we encode the
         # gradient and the range-checked norm by calling
         # `encoded_gradient_and_norm()`, then we append the output of
@@ -204,9 +204,9 @@ class PineValidBase(
         return meas[:self.dimension]
 
     def decode(self,
-               output: list[F],
+               agg: list[F],
                num_measurements: int) -> list[float]:
-        return [self.decode_float_from_field(x) for x in output]
+        return [self.decode_float_from_field(x) for x in agg]
 
     def decode_float_from_field(self, field_elem: Field) -> float:
         decoded = field_elem.int()
@@ -258,7 +258,7 @@ class PineValidNormEquality(
     def eval(self,
              meas: list[F],
              joint_rand: list[F],
-             _num_shares: int) -> list[F]:
+             num_shares: int) -> list[F]:
         self.check_valid_eval(meas, joint_rand)
         (encoded_gradient, _bit_checked, _wr_check_results, sq_norm_v_bits,
             _sq_norm_u_bits, _wr_check_v_bits, _wr_check_g) = self.unpack_encoded_measurement(
